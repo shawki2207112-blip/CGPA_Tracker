@@ -112,7 +112,7 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 backgroundGradient
                     .ignoresSafeArea()
@@ -132,10 +132,14 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("My CGPA")
-            .navigationBarItems(trailing: Button("Add") {
-                courseToEdit = nil
-                showingSheet = true
-            })
+            .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Add") {
+                    courseToEdit = nil
+                    showingSheet = true
+                }
+            }
+        }
             .onAppear {
                 courseManager.loadGrades()
                 courseManager.getCourses()
