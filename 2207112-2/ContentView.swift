@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct ContentView: View {
@@ -9,7 +8,6 @@ struct ContentView: View {
     @State private var showingSheet = false
     @State private var courseToEdit: Course? = nil   // nil = adding a new course
 
-    // ---------- colours (same blue / purple as the login page) ----------
     var backgroundGradient: LinearGradient {
         LinearGradient(colors: [Color.blue.opacity(0.18), Color.purple.opacity(0.18)],
                        startPoint: .topLeading,
@@ -22,7 +20,7 @@ struct ContentView: View {
                        endPoint: .bottomTrailing)
     }
 
-    // ---------- texts ----------
+    //texts
     var cgpaText: String {
         return String(format: "%.2f", courseManager.cgpa)
     }
@@ -39,7 +37,7 @@ struct ContentView: View {
         return "\(credits) credits · \(course.grade) · \(points) points"
     }
 
-    // ---------- CGPA card ----------
+    //CGPA card
     var summaryCard: some View {
         VStack(spacing: 4) {
             Text("Your CGPA")
@@ -61,7 +59,7 @@ struct ContentView: View {
         .padding(.top, 8)
     }
 
-    // ---------- one course row ----------
+    //one course row
     func courseRow(_ course: Course) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(course.name)
@@ -84,7 +82,7 @@ struct ContentView: View {
         .buttonStyle(BorderlessButtonStyle())
     }
 
-    // ---------- course list ----------
+    // course list
     var courseList: some View {
         List {
             ForEach(courseManager.courses) { course in
@@ -96,7 +94,7 @@ struct ContentView: View {
         .scrollContentBackground(.hidden)
     }
 
-    // ---------- sign out ----------
+    // sign out
     var signOutButton: some View {
         Button("Sign Out") {
             courseManager.stopListening()
@@ -133,13 +131,13 @@ struct ContentView: View {
             }
             .navigationTitle("My CGPA")
             .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Add") {
-                    courseToEdit = nil
-                    showingSheet = true
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Add") {
+                        courseToEdit = nil
+                        showingSheet = true
+                    }
                 }
             }
-        }
             .onAppear {
                 courseManager.loadGrades()
                 courseManager.getCourses()
