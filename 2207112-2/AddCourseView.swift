@@ -2,9 +2,9 @@ import SwiftUI
 
 struct AddCourseView: View {
 
-    @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) var dismiss
     @ObservedObject var courseManager: CourseManager
-    var courseToEdit: Course?          // nil = adding, otherwise = updating
+    var courseToEdit: Course?
 
     @State private var name = ""
     @State private var credits = 3.0
@@ -13,14 +13,12 @@ struct AddCourseView: View {
 
     let columns = [GridItem(.adaptive(minimum: 56))]
 
-    // ---------- colours (same blue / purple as the login page) ----------
     var backgroundGradient: LinearGradient {
         LinearGradient(colors: [Color.blue.opacity(0.18), Color.purple.opacity(0.18)],
                        startPoint: .topLeading,
                        endPoint: .bottomTrailing)
     }
 
-    // selected grade = full gradient, others = light tint
     func chipBackground(_ grade: String) -> LinearGradient {
         if selectedGrade == grade {
             return LinearGradient(colors: [Color.blue, Color.purple],
@@ -46,7 +44,7 @@ struct AddCourseView: View {
         return Color.clear
     }
 
-    // ---------- texts ----------
+    //texts
     var creditsText: String {
         let number = String(format: "%g", credits)
         return "Credits: \(number)"
@@ -60,7 +58,7 @@ struct AddCourseView: View {
         return "Selected: \(selectedGrade) (\(points) points)"
     }
 
-    // ---------- one grade button ----------
+    //one grade button
     func gradeChip(_ g: GradeOption) -> some View {
         Button(action: {
             selectedGrade = g.grade
@@ -78,7 +76,7 @@ struct AddCourseView: View {
     }
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
 
                 if message != "" {
@@ -109,23 +107,27 @@ struct AddCourseView: View {
             .background(backgroundGradient.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .navigationTitle(courseToEdit == nil ? "Add Course" : "Update Course")
-            .navigationBarItems(
-                leading: Button("Cancel") {
-                    presentationMode.wrappedValue.dismiss()
-                },
-                trailing: Button("Save") {
-                    if name == "" || selectedGrade == "" {
-                        message = "Enter a course name and choose a grade"
-                    } else {
-                        if let course = courseToEdit {
-                            courseManager.updateCourse(id: course.id, name: name, credits: credits, grade: selectedGrade)
-                        } else {
-                            courseManager.addCourse(name: name, credits: credits, grade: selectedGrade)
-                        }
-                        presentationMode.wrappedValue.dismiss()
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") {
+                        dismiss()
                     }
                 }
-            )
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Save") {
+                        if name == "" || selectedGrade == "" {
+                            message = "Enter a course name and choose a grade"
+                        } else {
+                            if let course = courseToEdit {
+                                courseManager.updateCourse(id: course.id, name: name, credits: credits, grade: selectedGrade)
+                            } else {
+                                courseManager.addCourse(name: name, credits: credits, grade: selectedGrade)
+                            }
+                            dismiss()
+                        }
+                    }
+                }
+            }
             .onAppear {
                 if let course = courseToEdit {
                     name = course.name
